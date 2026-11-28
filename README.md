@@ -6,14 +6,12 @@ Static bilingual (English / Arabic) site for zameel.cx in the promo-film style: 
 src/home.html               homepage content (English). Edit this, not index.html
 tools/home-ar.js            Arabic copy for the homepage, as [English, Arabic] pairs
 tools/content.js            English and Arabic copy for the service and privacy pages
-tools/dashboard-content.js  English and Arabic copy for the client dashboard page
 tools/build.js              writes every page below, plus 404.html and sitemap.xml
 tools/build-preview.py      makes a click-through copy for a claude.ai Artifact preview
 
 index.html, ar/index.html                 homepages            (GENERATED)
 services/*/, ar/services/*/               4 service pages      (GENERATED)
 privacy/, ar/privacy/                     privacy policy       (GENERATED)
-dashboard/, ar/dashboard/                 example client dashboard, noindex (GENERATED)
 404.html, sitemap.xml                     (GENERATED)
 
 assets/css/site.css         all styles; brand tokens at the top, Arabic (right to left) rules at the bottom
@@ -22,7 +20,6 @@ assets/dist/                minified CSS and JS the pages actually load (GENERAT
 assets/js/character.js      the halftone agent from the promo video
 assets/js/common.js         every page: nav, FAQ, footer dots, small agents on inner pages
 assets/js/site.js           homepage scenes, chat demo, tabs, charts, form (English and Arabic strings inside)
-assets/js/dashboard.js      the client dashboard screens
 assets/js/consent.js        Google Analytics (G-NY7GP3VSQ2) + cookie banner, banner on European and Gulf time zones
 api/contact.js              Vercel function: emails form submissions through Resend (unchanged from v1)
 robots.txt, site.webmanifest, favicons, assets/og-image.png, assets/brand/   carried over from v1
@@ -65,4 +62,4 @@ Same Vercel project and environment variables as v1 (see the v1 README for Resen
 
 ## Rules for the copy
 
-No client results, client counts or certifications Zameel does not hold. No pricing. No country names (Gulf as a region is fine). "Account manager", never "team lead". Plain "Arabic and English", no dialect claims. The track-record figures are the leadership's own scorecards, never Zameel client results. The dashboard page is labelled as an example account with made-up numbers.
+No client results, client counts or certifications Zameel does not hold. No pricing. No country names (Gulf as a region is fine). "Account manager", never "team lead". Plain "Arabic and English", no dialect claims. The track-record figures are the leadership's own scorecards, never Zameel client results. The public site never shows what the client dashboard looks like (team decision, 2026-11-28).

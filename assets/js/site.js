@@ -377,98 +377,6 @@
   });
   pickCrit(0);
 
-  /* ---------- dashboard (sample data, drawn as dots) ---------- */
-  function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-  var DAYS = AR ? ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  var CONV = L(" conversations", " محادثة");
-  function makeData(p) {
-    var r = rng(p === "w" ? 11 : 29), n = p === "w" ? 7 : 28, vol = [];
-    for (var i = 0; i < n; i++) { var dow = i % 7; vol.push(Math.round(150 + 50 * Math.sin((dow + 1) / 7 * Math.PI) + r() * 40 + (dow === 4 ? 25 : 0))); }
-    var heat = [];
-    for (var d = 0; d < 7; d++) { var row = []; for (var h = 0; h < 24; h++) {
-      var v = 2 + 26 * Math.exp(-Math.pow((h - 21) / 2.4, 2)) + 16 * Math.exp(-Math.pow((h - 13) / 2.2, 2)) + 8 * Math.exp(-Math.pow((h - 10) / 1.6, 2));
-      if (h < 7) v *= .25; v *= (d === 4 || d === 3 ? 1.2 : 1) * (.85 + r() * .3) * (p === "w" ? 1 : 4); row.push(Math.round(v)); } heat.push(row); }
-    var QN = AR ? ["الدقة", "الأسلوب", "السياسات", "الحل", "اللغة", "الإجراءات"] : ["Accuracy", "Tone", "Policy", "Resolution", "Language", "Process"];
-    var qa = [[QN[0], 96], [QN[1], 95], [QN[2], 93], [QN[3], 90], [QN[4], 97], [QN[5], 92]].map(function (q) { return [q[0], q[1] - (p === "w" ? 0 : Math.round(r() * 2))]; });
-    var kpi = AR ? (p === "w" ? [["1,284", "▲ 6% مقارنة بالأسبوع الماضي"], ["1 د 42 ث", "الهدف أقل من دقيقتين"], ["87%", "▲ نقطتان"], ["94%", "بطاقة التقييم لديكم"]]
-                              : [["5,236", "▲ 4% مقارنة بالأسابيع الأربعة السابقة"], ["1 د 51 ث", "الهدف أقل من دقيقتين"], ["86%", "▲ نقطة واحدة"], ["93%", "بطاقة التقييم لديكم"]])
-           : p === "w" ? [["1,284", "▲ 6% vs last week"], ["1m 42s", "Target under 2 min"], ["87%", "▲ 2 pts"], ["94%", "Your scorecard"]]
-                       : [["5,236", "▲ 4% vs previous 4 weeks"], ["1m 51s", "Target under 2 min"], ["86%", "▲ 1 pt"], ["93%", "Your scorecard"]];
-    return { p: p, vol: vol, heat: heat, qa: qa, kpi: kpi };
-  }
-  var dashEl = $("#dash"), tip = $("#dtip"), dashBody = $(".dash-body"), D = makeData("w"), hits = { vol: [], heat: [] };
-  function mirror(f) { return RTL ? function (x) { return f.w - x; } : function (x) { return x; }; }
-  function drawVol(k) {
-    var f = fitCanvas($("#ch-vol")), c = f.c, mx = mirror(f), n = D.vol.length, lab = 20, top = 4;
-    var wide = n === 7 ? 4 : 1, colW = f.w / n, step = Math.min(colW * .78 / wide, (f.h - lab - top) / Math.ceil(26 / wide)), r = step * .36;
-    hits.vol = [];
-    c.font = "600 11px " + FONT; c.textAlign = "center"; c.fillStyle = KICK;
-    for (var i = 0; i < n; i++) {
-      var x = colW * (i + .5), dots = Math.round(D.vol[i] / 10), show = Math.round(dots * k);
-      c.fillStyle = i === n - 1 ? ORANGE : NAVY; c.beginPath();
-      for (var j = 0; j < show; j++) { var dx = mx(x + step * ((j % wide) - (wide - 1) / 2)), y = f.h - lab - step * (Math.floor(j / wide) + .5); c.moveTo(dx + r, y); c.arc(dx, y, r, 0, Math.PI * 2); }
-      c.fill();
-      if (n === 7 || i % 7 === 0) { c.fillStyle = KICK; c.fillText(n === 7 ? DAYS[i] : L("Week ", "الأسبوع ") + (i / 7 + 1), mx(n === 7 ? x : x + colW * 3), f.h - 5); }
-      hits.vol.push({ x0: Math.min(mx(colW * i), mx(colW * (i + 1))), x1: Math.max(mx(colW * i), mx(colW * (i + 1))), x: mx(x), y: f.h - lab - step * Math.ceil(dots / wide), t: (n === 7 ? DAYS[i] : L("Day ", "اليوم ") + (i + 1)) + " · " + D.vol[i] + CONV });
-    }
-  }
-  function drawQA(k) {
-    var f = fitCanvas($("#ch-qa")), c = f.c, mx = mirror(f), rows = D.qa.length, lw = 78, rowH = f.h / rows, cols = 20;
-    var step = (f.w - lw - 36) / cols, r = Math.min(step * .36, rowH * .22);
-    c.font = "600 12px " + FONT; c.textBaseline = "middle";
-    D.qa.forEach(function (q, i) {
-      var y = rowH * (i + .5), filled = q[1] / 5 * k;
-      c.fillStyle = "#1A1F3D"; c.textAlign = RTL ? "right" : "left"; c.fillText(q[0], mx(0), y);
-      for (var j = 0; j < cols; j++) {
-        var x = mx(lw + step * (j + .5)), part = clamp(filled - j, 0, 1);
-        c.fillStyle = PALE; c.beginPath(); c.arc(x, y, r * .45, 0, Math.PI * 2); c.fill();
-        if (part > 0) { c.fillStyle = NAVY; c.beginPath(); c.arc(x, y, r * Math.sqrt(part), 0, Math.PI * 2); c.fill(); }
-      }
-      c.fillStyle = NAVY; c.textAlign = RTL ? "left" : "right"; c.font = "800 12px " + FONT; c.fillText(Math.round(q[1] * k) + "%", mx(f.w), y); c.font = "600 12px " + FONT;
-    });
-  }
-  function drawHeat(k) {
-    var f = fitCanvas($("#ch-heat")), c = f.c, mx = mirror(f), lw = AR ? 52 : 34, lab = 18, cw = (f.w - lw) / 24, rh = (f.h - lab) / 7;
-    var max = 0; D.heat.forEach(function (row) { row.forEach(function (v) { max = Math.max(max, v); }); });
-    var rmax = Math.min(cw, rh) * .46; hits.heat = [];
-    c.font = "600 11px " + FONT; c.textBaseline = "middle";
-    for (var d = 0; d < 7; d++) {
-      c.fillStyle = KICK; c.textAlign = RTL ? "right" : "left"; c.fillText(DAYS[d], mx(0), rh * (d + .5));
-      for (var h = 0; h < 24; h++) {
-        var v = D.heat[d][h], x = mx(lw + cw * (h + .5)), y = rh * (d + .5), rr = Math.max(1, rmax * Math.sqrt(v / max) * k);
-        c.fillStyle = v / max > .82 ? ORANGE : NAVY; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill();
-        hits.heat.push({ x: x, y: y, r: cw / 2, ry: rh / 2, t: DAYS[d] + " " + String(h).padStart(2, "0") + ":00 · " + v + CONV });
-      }
-    }
-    c.textAlign = "center"; c.fillStyle = KICK;
-    for (var h2 = 0; h2 < 24; h2 += 3) c.fillText(String(h2).padStart(2, "0") + ":00", mx(lw + cw * (h2 + .5)), f.h - 6);
-  }
-  function drawDash(anim) {
-    $$("[data-k]").forEach(function (b, i) { b.textContent = D.kpi[i][0]; });
-    $$("[data-d]").forEach(function (b, i) { b.textContent = D.kpi[i][1]; });
-    if (!anim) { drawVol(1); drawQA(1); drawHeat(1); return; }
-    tweenRun(1100, function (k) { drawVol(k); drawQA(k); drawHeat(k); });
-  }
-  $$(".dseg button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      $$(".dseg button").forEach(function (o) { o.setAttribute("aria-pressed", o === b); });
-      D = makeData(b.dataset.p); drawDash(true);
-    });
-  });
-  function showTip(e, cv, list, test) {
-    var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, hit = null;
-    list.forEach(function (h) { if (test(h, x, y)) hit = h; });
-    if (!hit) { tip.hidden = true; return; }
-    var br = dashBody.getBoundingClientRect();
-    tip.textContent = hit.t; tip.hidden = false;
-    tip.style.left = (r.left - br.left + hit.x) + "px"; tip.style.top = (r.top - br.top + (hit.y || y)) + "px";
-  }
-  $("#ch-vol").addEventListener("pointermove", function (e) { showTip(e, this, hits.vol, function (h, x) { return x >= h.x0 && x < h.x1; }); });
-  $("#ch-heat").addEventListener("pointermove", function (e) { showTip(e, this, hits.heat, function (h, x, y) { return Math.abs(x - h.x) < h.r && Math.abs(y - h.y) < h.ry; }); });
-  ["#ch-vol", "#ch-heat"].forEach(function (s) { $(s).addEventListener("pointerleave", function () { tip.hidden = true; }); });
-  plays.dashboard = function () { drawDash(true); };
-  addEventListener("resize", function () { drawDash(false); });
-
   /* ---------- one seat: the hidden costs of hiring, as dots ---------- */
   var seatCv = $("#seat-cv"), costLis = $$("#costs li"), seatBtns = $$(".seat-seg button"), seatSeg = $(".seat-seg");
   var SEAT_N = [64, 10, 10, 10, 10, 10, 10, 10], seatDots = [], seatMode = 0, seatT = 0, seatSel = -1, seatAnim = 0;
@@ -563,7 +471,7 @@
   var ready = window.ZameelAgent ? ZameelAgent.ready : Promise.resolve();
   Promise.all([ready, document.fonts ? document.fonts.ready : 0]).then(function () {
     agents.forEach(function (a) { a.resize(); if (a.visible) a.render(); });
-    drawDash(false); seatLayout(); seatDraw();
+    seatLayout(); seatDraw();
     kick();
   });
 })();

@@ -7,7 +7,7 @@
 - Structured data (JSON-LD): Organization, ProfessionalService, WebSite, WebPage, list of the 4 services and the FAQ on both homepages; Service + Breadcrumb + FAQ on each service page; Breadcrumb on privacy.
 - Open Graph and Twitter cards with the share image, in both languages.
 - sitemap.xml: 12 URLs (home, 4 services, privacy, each in English and Arabic) with alternates and lastmod. Same URLs as the live site, so nothing indexed breaks.
-- robots.txt allows everything and points to the sitemap. The example dashboard is noindex.
+- robots.txt allows everything and points to the sitemap. The old example dashboard page was removed and redirects to the homepage.
 - llms.txt for AI search tools. vercel.json adds trailing-slash redirects (one URL per page), asset caching and security headers.
 - Service pages carry a "who it is for" section and 5 FAQs each (about 600 words), closer to the pages that rank today.
 - Light pages: no images to load in the hero, scripts at the end of the page, about 140 KB of own CSS and JS.

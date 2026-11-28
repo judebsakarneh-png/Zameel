@@ -1,13 +1,12 @@
 // Builds every page of the Zameel site, English and Arabic, plus sitemap.xml and 404.html.
 // Sources: src/home.html (homepage body), tools/home-ar.js (its Arabic copy),
-// tools/content.js (service + privacy pages), tools/dashboard-content.js (dashboard page).
+// tools/content.js (service + privacy pages).
 // Run from the website-v2 folder:  node tools/build.js
 const fs = require("fs");
 const path = require("path");
 const root = path.join(__dirname, "..");
 const { SERVICES, PRIVACY, STEPS, UI } = require("./content.js");
 const HOME_AR = require("./home-ar.js");
-const DASH = require("./dashboard-content.js");
 const SITE = "https://zameel.cx";
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -29,7 +28,7 @@ function minify(srcs, out, loader) {
   return "/assets/dist/" + out + "?v=" + crypto.createHash("sha1").update(code).digest("hex").slice(0, 10);
 }
 const ASSET = { css: minify(["assets/css/fonts.css", "assets/css/site.css"], "site.min.css", "css") };
-["consent", "character", "common", "site", "dashboard"].forEach((n) => { ASSET[n + ".js"] = minify(["assets/js/" + n + ".js"], n + ".min.js", "js"); });
+["consent", "character", "common", "site"].forEach((n) => { ASSET[n + ".js"] = minify(["assets/js/" + n + ".js"], n + ".min.js", "js"); });
 // Fonts the first screen needs, fetched before the stylesheet asks for them.
 const PRELOAD = {
   en: ["inter-normal-latin.woff2"],
@@ -109,7 +108,7 @@ ${preload(lang)}
 // home = true on the homepage, where section links stay on the page
 function header(lang, p, home) {
   const n = NAV[lang], h = home ? "" : pre(lang), o = other(lang);
-  const dash = home ? "#dashboard" : url(lang, "dashboard/");
+  const dash = (home ? "" : pre(lang)) + "#dashboard";
   return `<a class="skip" href="#main">${esc(n.skip)}</a>
 
 <header class="nav" id="nav">
@@ -118,7 +117,7 @@ function header(lang, p, home) {
     <nav class="nav-links" aria-label="${lang === "ar" ? "الرئيسية" : "Main"}">
       <a href="${h}#channels">${n.services}</a>
       <a href="${h}#trained">${n.quality}</a>
-      <a href="${dash}"${p === "dashboard/" ? ' class="on" aria-current="page"' : ""}>${n.dashboard}</a>
+      <a href="${dash}">${n.dashboard}</a>
       <a href="${h}#savings">${n.cost}</a>
       <a href="${h}#record">${n.record}</a>
       <a href="${h}#faq">${n.faq}</a>
@@ -147,7 +146,7 @@ function footer(lang, scripts) {
 ${svc}
       </div>
       <div><p class="fh">${n.fCompany}</p>
-        <a href="${url(lang, "dashboard/")}">${n.dashboard}</a>
+        <a href="${pre(lang)}#dashboard">${n.dashboard}</a>
         <a href="${h}#trained">${n.quality}</a>
         <a href="${h}#record">${n.record}</a>
         <a href="${h}#contact">${n.contact}</a>
@@ -212,7 +211,7 @@ function applyPairs(html, pairs, label) {
 }
 function localise(html, lang) {
   if (lang !== "ar") return html;
-  return html.replace(/href="\/(services|privacy|dashboard)\//g, 'href="/ar/$1/');
+  return html.replace(/href="\/(services|privacy)\//g, 'href="/ar/$1/');
 }
 
 function homePage(lang) {
@@ -367,12 +366,6 @@ ${c.body.map(([t, x]) => `      <h2>${esc(t)}</h2>\n      <p>${x}</p>`).join("\n
 ` + footer(lang, ["common.js"]);
 }
 
-/* ---------- dashboard ---------- */
-function dashboardPage(lang) {
-  const d = DASH[lang], p = "dashboard/";
-  const jsonld = { "@context": "https://schema.org", "@type": "WebPage", name: d.title, url: SITE + url(lang, p), inLanguage: lang, isPartOf: { "@id": SITE + "/#website" } };
-  return head(lang, p, d.title, d.desc, jsonld, { bodyClass: "dash-page", noindex: true }) + header(lang, p, false) + "\n" + d.body + "\n\n" + footer(lang, ["character.js", "common.js", "dashboard.js"]);
-}
 
 /* ---------- write ---------- */
 const written = [];
@@ -387,7 +380,6 @@ for (const lang of ["en", "ar"]) {
   write(dir + "index.html", homePage(lang));
   for (const s of SERVICES) write(dir + "services/" + s.slug + "/index.html", servicePage(s, lang));
   write(dir + "privacy/index.html", privacyPage(lang));
-  write(dir + "dashboard/index.html", dashboardPage(lang));
 }
 
 // 404: one bilingual page, served by Vercel for any missing path

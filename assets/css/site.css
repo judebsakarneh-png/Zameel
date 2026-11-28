@@ -920,3 +920,12 @@ form.lead > p { grid-column: 1 / -1; color: var(--muted); margin-top: -6px; }
   .dnav { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-inline-end: 32px; }
   [dir="rtl"] .dnav { -webkit-mask-image: linear-gradient(270deg, #000 85%, transparent); mask-image: linear-gradient(270deg, #000 85%, transparent); }
 }
+
+/* What clients see in their account, as plain text (no dashboard preview on the public site) */
+.dfeat{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.dfeat li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 22px;display:flex;flex-direction:column;gap:8px}
+.dfeat b{color:var(--navy);font-size:17px}
+.dfeat b::before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:var(--orange);margin-bottom:14px}
+.dfeat p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+@media (max-width:900px){.dfeat{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.dfeat{grid-template-columns:1fr}}
