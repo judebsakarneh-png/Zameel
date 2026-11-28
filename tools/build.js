@@ -125,7 +125,6 @@ function header(lang, p, home) {
     <a class="lang" href="${url(o, p)}" hreflang="${o}" lang="${o}" aria-label="${esc(n.langLabel)}">${n.langName}</a>
     <a class="btn btn-navy btn-sm" href="${h}#contact">${n.cta}</a>
   </div>
-  <span class="progress" aria-hidden="true"></span>
 </header>
 `;
 }

@@ -1,5 +1,5 @@
 /* Zameel v2: behaviour shared by every page.
-   Nav shadow and reading progress, animated FAQ, the dotted mark in the footer, the year,
+   Nav shadow, animated FAQ, the dotted mark in the footer, the year,
    and (on pages other than the homepage) small halftone agents and scroll reveals. */
 (function () {
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,12 +9,10 @@
   var touch = window.matchMedia("(hover: none)").matches; // no idle sway on phones: it redraws every frame
 
   /* ---------- nav ---------- */
-  var nav = $("#nav"), prog = $("#nav .progress");
+  var nav = $("#nav");
   function onScroll() {
     if (!nav) return;
-    var y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
-    nav.classList.toggle("scrolled", y > 8);
-    if (prog) prog.style.setProperty("--p", max > 0 ? (y / max).toFixed(4) : 0);
+    nav.classList.toggle("scrolled", window.scrollY > 8);
   }
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();

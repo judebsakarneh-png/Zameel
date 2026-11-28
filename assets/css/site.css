@@ -79,7 +79,6 @@ em { font-style: italic; font-weight: 700; color: var(--orange-text); }
 .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--out); }
 .nav-links a:hover, .nav-links a.on { color: var(--ink); }
 .nav-links a:hover::after, .nav-links a.on::after { transform: scaleX(1); }
-.progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--orange); transform: scaleX(var(--p, 0)); transform-origin: left; }
 .lang { font-size: 15px; font-weight: 700; color: var(--navy); text-decoration: none; padding: 8px 12px; border-radius: 99px; border: 1.5px solid var(--line); transition: border-color .2s, background-color .2s; }
 .lang:hover { border-color: var(--navy); }
 .lang[lang="ar"] { font-family: var(--font-ar); font-size: 16px; }
@@ -770,7 +769,7 @@ form.lead > p { grid-column: 1 / -1; color: var(--muted); margin-top: -6px; }
 [dir="rtl"] .skip { left: auto; right: 12px; }
 [dir="rtl"] .nav-links { margin-left: 0; margin-right: auto; }
 [dir="rtl"] .nav-in > .lang { margin-left: 0; margin-right: -8px; }
-[dir="rtl"] .nav-links a::after, [dir="rtl"] .progress { transform-origin: right; }
+[dir="rtl"] .nav-links a::after { transform-origin: right; }
 @media (max-width: 860px) { [dir="rtl"] .nav .lang { margin-left: 0; margin-right: 0; } }
 [dir="rtl"] .facts li { padding: 18px 0 0 18px; }
 [dir="rtl"] .facts li + li { padding-left: 18px; padding-right: 18px; border-left: 0; border-right: 1px solid var(--line); }
